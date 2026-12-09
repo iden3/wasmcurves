@@ -3,7 +3,7 @@ import { buildProtoboard } from "wasmbuilder";
 import buildMNT6753 from "../src/mnt6753/build_mnt6753.js";
 import buildPedersenHash from "../src/build_pedersenhash.js";
 import { code as pedersenParamsCode } from "../build/pedersenparams_mnt6753.js";
-import { describe, assert, it, beforeAll } from "vitest";
+import assert from "assert";
 
 // the generated params artifact exports the table in base64, as tools/buildwasm_mnt6753.js reads it
 const baseTables = Uint8Array.from(atob(pedersenParamsCode), c => c.charCodeAt(0));
@@ -99,7 +99,7 @@ describe("Basic tests for MNT6753", function () {
         console.log("Fq3(\n" + ns(p+96*3) + " +\n " + ns(p+96*4) +"*u +\n"+ ns(p+96*5)+ "*u^2)\n]" );
     }
 
-    beforeAll(async () => {
+    before(async () => {
         pb = await buildProtoboard((module) => {
             buildMNT6753(module);
             buildPedersenHash(module, "g1m", "g1m", "f1m", 188, baseTables);

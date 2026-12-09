@@ -26,12 +26,7 @@ export default [
         files: ["test/**/*.js"],
         languageOptions: {
             globals: {
-                describe: "readonly",
-                it: "readonly",
-                beforeAll: "readonly",
-                afterAll: "readonly",
-                beforeEach: "readonly",
-                afterEach: "readonly",
+                ...globals.mocha,
             },
         },
     },

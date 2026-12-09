@@ -3,7 +3,7 @@ import buildTomCook from "../src/build_tomcook.js";
 import buildInt from "../src/build_int.js";
 import { buildTest2 } from "../src/build_test.js";
 import { genValues } from "./helpers/helpers.js";
-import { describe, assert, it, beforeAll } from "vitest";
+import assert from "assert";
 
 
 
@@ -11,7 +11,7 @@ describe("Basic tests for Tom Cook Multiplication Strategy", () => {
     let pbTC;
     let pbInt;
 
-    beforeAll(async () => {
+    before(async () => {
         pbTC = await buildProtoboard((module) => {
             buildTomCook(module);
             buildTest2(module, "tomcook_mul9");

@@ -22,20 +22,4 @@ export default defineConfig({
             external,
         },
     },
-    test: {
-        projects: [
-            {
-                test: {
-                    globals: true,
-                    testTimeout: 10000000,
-                    include: ["test/**/*.js"],
-                    // wasmcurves is a codegen library validated in Node, so
-                    // there is no separate browser project (it would be redundant).
-                    exclude: ["**/node_modules/**", "test/helpers/**"],
-                    name: "unit",
-                    environment: "node",
-                },
-            },
-        ],
-    },
 });

@@ -3,7 +3,7 @@ import { buildProtoboard } from "wasmbuilder";
 import buildInt from "../src/build_int.js";
 import { buildTest2 } from "../src/build_test.js";
 import { genValues } from "./helpers/helpers.js";
-import { describe, assert, it, beforeAll } from "vitest";
+import assert from "assert";
 
 
 
@@ -11,7 +11,7 @@ import { describe, assert, it, beforeAll } from "vitest";
 describe("Basic tests for Int", () => {
     let pbInt;
 
-    beforeAll(async () => {
+    before(async () => {
         pbInt = await buildProtoboard((module) => {
             buildInt(module, 4);
             buildTest2(module, "int_mul");

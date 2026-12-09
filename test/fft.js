@@ -1,12 +1,12 @@
 import buildBn128 from "../src/bn128/build_bn128.js";
 import { buildProtoboard } from "wasmbuilder";
-import { describe, assert, it, beforeAll } from "vitest";
+import assert from "assert";
 
 
 describe("FFT tests", function () {
     let pb;
     const n8=32;
-    beforeAll(async () => {
+    before(async () => {
         pb = await buildProtoboard((module) => {
             buildBn128(module);
         }, n8);

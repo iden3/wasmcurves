@@ -1,7 +1,7 @@
 import buildBls12381 from "../src/bls12381/build_bls12381.js";
 import { buildProtoboard } from "wasmbuilder";
 import { bitLength } from "../src/bigint.js";
-import { describe, assert, it, beforeAll } from "vitest";
+import assert from "assert";
 
 describe("Basic tests for g1 in bls12-381", function () {
 
@@ -145,7 +145,7 @@ describe("Basic tests for g1 in bls12-381", function () {
 
 
     let pb;
-    beforeAll(async () => {
+    before(async () => {
         pb = await buildProtoboard((module) => {
             buildBls12381(module);
         }, n8q);

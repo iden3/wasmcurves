@@ -1,6 +1,6 @@
 import { bitLength, isOdd, isNegative, abs, isUnit, compare, modInv, modPow, isPrime, square } from "../src/bigint.js";
 import { bigInt2BytesLE, bigInt2U32LE, isOcamNum } from "../src/utils.js";
-import { describe, assert, it } from "vitest";
+import assert from "assert";
 
 describe("bigint.js helpers", () => {
     it("bitLength / isOdd / isNegative / abs / isUnit / compare / square", () => {
@@ -11,21 +11,21 @@ describe("bigint.js helpers", () => {
         assert.equal(bitLength(255n), 8);
         assert.equal(bitLength(256n), 9);
 
-        assert.isTrue(isOdd(3n));
-        assert.isFalse(isOdd(4n));
+        assert.strictEqual(isOdd(3n), true);
+        assert.strictEqual(isOdd(4n), false);
 
-        assert.isTrue(isNegative(-1n));
-        assert.isFalse(isNegative(0n));
-        assert.isFalse(isNegative(1n));
+        assert.strictEqual(isNegative(-1n), true);
+        assert.strictEqual(isNegative(0n), false);
+        assert.strictEqual(isNegative(1n), false);
 
         assert.equal(abs(-5n), 5n);
         assert.equal(abs(5n), 5n);
 
-        assert.isTrue(isUnit(1n));
-        assert.isFalse(isUnit(2n));
+        assert.strictEqual(isUnit(1n), true);
+        assert.strictEqual(isUnit(2n), false);
 
-        assert.isTrue(compare(2n, 1n) > 0);
-        assert.isTrue(compare(1n, 2n) < 0);
+        assert.strictEqual(compare(2n, 1n) > 0, true);
+        assert.strictEqual(compare(1n, 2n) < 0, true);
         assert.equal(compare(2n, 2n), 0);
 
         assert.equal(square(9n), 81n);
@@ -46,16 +46,16 @@ describe("bigint.js helpers", () => {
         // values outside its hardcoded list, so isPrime never reached
         // Miller-Rabin and every custom prime was reported composite --
         // which made build_f1m skip generating _sqrt/_isSquare
-        assert.isTrue(isPrime(2n));
-        assert.isTrue(isPrime(101n));
-        assert.isTrue(isPrime(65537n));
-        assert.isTrue(isPrime(0xffffffff00000001n)); // goldilocks
-        assert.isFalse(isPrime(100n));
-        assert.isFalse(isPrime(1n));
-        assert.isFalse(isPrime(65537n * 101n));
+        assert.strictEqual(isPrime(2n), true);
+        assert.strictEqual(isPrime(101n), true);
+        assert.strictEqual(isPrime(65537n), true);
+        assert.strictEqual(isPrime(0xffffffff00000001n), true); // goldilocks
+        assert.strictEqual(isPrime(100n), false);
+        assert.strictEqual(isPrime(1n), false);
+        assert.strictEqual(isPrime(65537n * 101n), false);
         // bn254 r
-        assert.isTrue(isPrime(21888242871839275222246405745257275088548364400416034343698204186575808495617n));
-        assert.isFalse(isPrime(21888242871839275222246405745257275088548364400416034343698204186575808495615n));
+        assert.strictEqual(isPrime(21888242871839275222246405745257275088548364400416034343698204186575808495617n), true);
+        assert.strictEqual(isPrime(21888242871839275222246405745257275088548364400416034343698204186575808495615n), false);
     });
 });
 
@@ -66,11 +66,11 @@ describe("utils.js codegen helpers", () => {
     });
 
     it("isOcamNum recognizes only the legacy [flag, size, limbs] shape", () => {
-        assert.isTrue(isOcamNum([1, 2, [1, 2]]));
-        assert.isFalse(isOcamNum([1, 2]));
-        assert.isFalse(isOcamNum([1, "2", [1]]));
-        assert.isFalse(isOcamNum([1, 2, 3]));
-        assert.isFalse(isOcamNum("nope"));
+        assert.strictEqual(isOcamNum([1, 2, [1, 2]]), true);
+        assert.strictEqual(isOcamNum([1, 2]), false);
+        assert.strictEqual(isOcamNum([1, "2", [1]]), false);
+        assert.strictEqual(isOcamNum([1, 2, 3]), false);
+        assert.strictEqual(isOcamNum("nope"), false);
     });
 });
 
@@ -83,8 +83,8 @@ describe("build_f1m over a custom prime", () => {
             buildF1m(module, q, "f1m");
         }, 8);
 
-        assert.isFunction(pb.f1m_sqrt, "sqrt export exists");
-        assert.isFunction(pb.f1m_isSquare, "isSquare export exists");
+        assert.strictEqual(typeof pb.f1m_sqrt, "function", "sqrt export exists");
+        assert.strictEqual(typeof pb.f1m_isSquare, "function", "isSquare export exists");
 
         const pA = pb.alloc(8);
         const pS = pb.alloc(8);
@@ -103,15 +103,15 @@ describe("branch mop-up", () => {
     it("bigint edge values", async () => {
         const { isPrime, modInv, compare, bitLength, abs, modPow, isOdd } = await import("../src/bigint.js");
         // isBasicPrime sieve arms
-        assert.isTrue(isPrime(3n));
-        assert.isTrue(isPrime(5n));
-        assert.isFalse(isPrime(9n));    // divisible by 3
-        assert.isFalse(isPrime(25n));   // divisible by 5
-        assert.isTrue(isPrime(47n));    // < 49 fast-true path
-        assert.isTrue(isPrime(-7n));    // negative prime via abs
-        assert.isFalse(isPrime(-9n));
+        assert.strictEqual(isPrime(3n), true);
+        assert.strictEqual(isPrime(5n), true);
+        assert.strictEqual(isPrime(9n), false);    // divisible by 3
+        assert.strictEqual(isPrime(25n), false);   // divisible by 5
+        assert.strictEqual(isPrime(47n), true);    // < 49 fast-true path
+        assert.strictEqual(isPrime(-7n), true);    // negative prime via abs
+        assert.strictEqual(isPrime(-9n), false);
         // 64-bit boundary uses the fixed Miller-Rabin base set
-        assert.isTrue(isPrime(18446744073709551557n)); // largest 64-bit prime
+        assert.strictEqual(isPrime(18446744073709551557n), true); // largest 64-bit prime
         // modInv with a negative value normalizes first
         const inv = modInv(-3n, 101n);
         assert.equal(((inv * -3n) % 101n + 101n) % 101n, 1n);
@@ -120,7 +120,7 @@ describe("branch mop-up", () => {
         assert.equal(bitLength(-255n), 8);
         assert.equal(abs(0n), 0n);
         assert.equal(modPow(5n, 1n, 3n), 2n);
-        assert.isTrue(isOdd(-3n));
+        assert.strictEqual(isOdd(-3n), true);
     });
 
     it("builders are idempotent: rebuilding an existing prefix returns early", async () => {
@@ -139,13 +139,13 @@ describe("branch mop-up", () => {
             assert.equal(buildF2m(module, "f1m_neg", "f2m", "f1m"), "f2m");   // registered by bn128
             assert.equal(buildCurveJacobianA0(module, "g1m", "f1m", 0), "g1m"); // registered by bn128
         }, 32);
-        assert.isFunction(pbBn.g1m_add);
+        assert.strictEqual(typeof pbBn.g1m_add, "function");
 
         const pbBls = await buildProtoboard((module) => {
             buildBls12381(module);
             assert.equal(buildBls12381(module), "bls12381");              // guard
         }, 48);
-        assert.isFunction(pbBls.g1m_add);
+        assert.strictEqual(typeof pbBls.g1m_add, "function");
 
         const pbMnt = await buildProtoboard((module) => {
             buildMNT6753(module, "mnt6753");
@@ -153,7 +153,7 @@ describe("branch mop-up", () => {
             assert.equal(buildF3m(module, "f1m_neg", "f3m", "f1m"), "f3m");   // registered by mnt6753
             assert.equal(buildCurveProjective(module, "g1m", "f1m", 0), "g1m"); // registered by mnt6753
         }, 96);
-        assert.isFunction(pbMnt.g1m_add);
+        assert.strictEqual(typeof pbMnt.g1m_add, "function");
     });
 
     it("f1m over a 5-limb prime exercises alternative tom-cook splits", async () => {

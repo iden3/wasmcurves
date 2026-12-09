@@ -3,7 +3,7 @@ import buildF1 from "../src/f1.js";
 import buildF1m from "../src/build_f1m.js";
 import { buildProtoboard } from "wasmbuilder";
 import { buildTest1, buildTest2 } from "../src/build_test.js";
-import { describe, assert, it } from "vitest";
+import assert from "assert";
 
 
 describe("Basic tests for Zq", () => {

@@ -4,7 +4,6 @@ import path from "path";
 import { fileURLToPath } from "url";
 import buildBn128 from "../src/bn128/build_bn128.js";
 import { buildProtoboard } from "wasmbuilder";
-import { describe, it, beforeAll } from "vitest";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -28,7 +27,7 @@ describe("batch-affine MSM module (msm_batch.wasm)", () => {
 
     let pb, batchG1, batchG2;
 
-    beforeAll(async () => {
+    before(async () => {
         pb = await buildProtoboard((module) => {
             buildBn128(module);
         }, 32);

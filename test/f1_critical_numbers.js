@@ -3,7 +3,6 @@ import { bitLength } from "../src/bigint.js";
 
 import buildF1m from "../src/build_f1m.js";
 import { buildProtoboard } from "wasmbuilder";
-import { describe, it } from "vitest";
 
 // bn254 base field (q) and scalar field (r) -- same moduli used throughout
 // the rest of the suite (test/bn128.js, test/f1.js).
