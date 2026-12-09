@@ -11,15 +11,36 @@ on:
   pull_request:
 
 jobs:
+  node-versions:
+    name: Supported Node.js LTS versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lts: ${{ steps.lts.outputs.versions }}
+
+    steps:
+      # Every Node.js version that is LTS today and has not reached its end of life,
+      # taken from the release schedule of the Node.js Release Working Group
+      - name: Read the Node.js release schedule
+        id: lts
+        run: |
+          versions=$(curl -fsSL https://raw.githubusercontent.com/nodejs/Release/main/schedule.json \
+            | jq -c --arg today "$(date -u +%F)" \
+              '[to_entries[] | select(.value.lts != null and .value.lts <= $today and .value.end >= $today) | .key | ltrimstr("v") | tonumber]')
+          echo "Supported Node.js LTS versions: $versions"
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+
   test:
     name: Test
-    timeout-minutes: 15
-    runs-on: ubuntu-latest
+    needs: node-versions
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
 
     strategy:
       fail-fast: false
       matrix:
-        node-version: [lts/*, lts/-1]
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node-version: ${{ fromJSON(needs.node-versions.outputs.lts) }}
 
     steps:
       - name: Checkout project
@@ -28,10 +49,11 @@ jobs:
           # no job pushes: never persist the GITHUB_TOKEN into .git/config
           persist-credentials: false
 
-      - name: Setup Node.js
+      - name: Setup Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ matrix.node-version }}
+          check-latest: true
           cache: "npm"
 
       - name: Install dependencies
@@ -40,9 +62,6 @@ jobs:
 
       - name: Verify registry signatures and provenance attestations
         run: npm audit signatures
-
-      - name: Install Playwright dependencies
-        run: npx playwright install --with-deps chromium
 
       - name: Run tests
         run: npm test
