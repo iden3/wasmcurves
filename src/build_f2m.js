@@ -463,7 +463,7 @@ export default function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
         // BigInt can't take `undefined` so we use `|| 0`
         const e12 = c.i32_const(module.alloc(utils.bigInt2BytesLE((BigInt(q || 0) - 1n) / 2n, f1n8 )));
 
-        if (q % 4n === 3n) {
+        if (BigInt(q || 0) % 4n !== 1n) {
             // Optimized implementation for curves with q % 4 == 3 (e.g. BN128, BLS12-381).
             // Uses simple exponentiation (q-3)/4 for sqrt.
             const a = c.getLocal("a");
@@ -585,7 +585,7 @@ export default function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
         // BigInt can't take `undefined` so we use `|| 0`
         const e34 = c.i32_const(module.alloc(utils.bigInt2BytesLE((BigInt(q || 0) - 3n) / 4n, f1n8 )));
 
-        if (q % 4n === 3n) {
+        if (BigInt(q || 0) % 4n !== 1n) {
             // Optimized implementation for curves with q % 4 == 3 (e.g. BN128, BLS12-381).
             const a = c.getLocal("a");
             const a1 = c.i32_const(module.alloc(f1n8*2));
@@ -693,18 +693,14 @@ export default function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
         prefix + "_copy",
         prefix + "_one",
     );
-    if (module.functionIdxByName[f1mPrefix + "_sqrt"] !== undefined) {
-        buildSqrt();
-        buildIsSquare();
-    }
+    buildSqrt();
+    buildIsSquare();
 
     module.exportFunction(prefix + "_exp");
     module.exportFunction(prefix + "_timesScalar");
     module.exportFunction(prefix + "_batchInverse");
-    if (module.functionIdxByName[f1mPrefix + "_sqrt"] !== undefined) {
-        module.exportFunction(prefix + "_sqrt");
-        module.exportFunction(prefix + "_isSquare");
-    }
+    module.exportFunction(prefix + "_sqrt");
+    module.exportFunction(prefix + "_isSquare");
     module.exportFunction(prefix + "_isNegative");
 
 
