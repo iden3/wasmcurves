@@ -949,8 +949,9 @@ export default function buildBLS12377(module, _prefix) {
         
         const c = f.getCodeBuilder();
         
-        // gamma must be a 6th root of unity in Fq such that gamma^6 = 1.
-        const gamma = 0x9b3af05dd14f6ec619aaf7d34594aabc5ed1347970dec00452217cc900000008508c00000000001n;
+        // gamma = tau^((q-1)/6), with tau = 1/u the non residue of Fp6. It is in Fq and gamma^6 = -1,
+        // so frobeniusMap6 is the conjugation of F12.
+        const gamma = 0xe0c97ad7fbdab63937b3ebd47e0a1b36a986deef71f15c288ed7951a488e3b332941cfc8f883faffca93e41f1603cfn;
         
         // Helper to compute power
         function power(base, exp) {
