@@ -1,9 +1,9 @@
-const assert = require("assert");
-const buildBn128 = require("../src/bn128/build_bn128.js");
-const buildProtoboard = require("wasmbuilder").buildProtoboard;
+import buildBn128 from "../src/bn128/build_bn128.js";
+import { buildProtoboard } from "wasmbuilder";
+import assert from "assert";
+
 
 describe("FFT tests", function () {
-    this.timeout(100000);
     let pb;
     const n8=32;
     before(async () => {

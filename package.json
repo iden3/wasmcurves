@@ -1,15 +1,23 @@
 {
   "name": "wasmcurves",
+  "type": "module",
   "version": "0.2.2",
   "description": "elliptic curves implementations in wasm",
-  "main": "index.js",
+  "main": "./build/main.cjs",
+  "module": "./index.js",
+  "exports": {
+    ".": {
+      "import": "./index.js",
+      "require": "./build/main.cjs"
+    },
+    "./build/*": "./build/*"
+  },
   "scripts": {
     "lint": "eslint .",
-    "pretest": "npm run lint",
-    "test": "mocha",
-    "build_bn128": "node tools/buildwasm_bn128.js",
-    "build_mnt6753": "node tools/buildwasm_mnt6753.js",
-    "build_bls12381": "node tools/buildwasm_bls12381.js"
+    "test": "npm run lint && mocha",
+    "build:wasm": "node tools/buildwasm_bn128.js && node tools/buildwasm_bls12381.js && node tools/buildwasm_bls12377.js && node tools/buildwasm_msm_batch.js",
+    "build:cjs": "rollup -c rollup.cjs.config.js",
+    "build": "npm run build:wasm && npm run build:cjs"
   },
   "keywords": [
     "bigint",
@@ -28,10 +36,20 @@
     "url": "https://github.com/iden3/wasmcurves.git"
   },
   "devDependencies": {
-    "eslint": "^8.17.0",
-    "mocha": "^10.0.0"
+    "@eslint/js": "^10.0.1",
+    "assemblyscript": "^0.28.19",
+    "eslint": "^10.16.0",
+    "globals": "^16.5.0",
+    "mocha": "^12.0.3",
+    "rollup": "^2.80.0"
   },
   "dependencies": {
-    "wasmbuilder": "0.0.16"
+    "wasmbuilder": "0.0.17"
+  },
+  "overrides": {
+    "mocha": {
+      "glob": "^15.0.3",
+      "minimatch": "^11.0.12"
+    }
   }
 }
