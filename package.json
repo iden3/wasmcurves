@@ -15,7 +15,7 @@
   "scripts": {
     "lint": "eslint .",
     "test": "npm run lint && mocha",
-    "build:wasm": "node tools/buildwasm_bn128.js && node tools/buildwasm_bls12381.js && node tools/buildwasm_msm_batch.js",
+    "build:wasm": "node tools/buildwasm_bn128.js && node tools/buildwasm_bls12381.js && node tools/buildwasm_bls12377.js && node tools/buildwasm_msm_batch.js",
     "build:cjs": "rollup -c rollup.cjs.config.js",
     "build": "npm run build:wasm && npm run build:cjs"
   },

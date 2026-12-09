@@ -1412,17 +1412,6 @@ export default function buildCurve(module, prefix, prefixField, pB) {
     buildMultiexp(module, prefix, prefix + "_multiexp", prefix + "_add", prefix + "_sub", n8*3);
     buildMultiexp(module, prefix, prefix + "_multiexpAffine", prefix + "_addMixed", prefix + "_subMixed", n8*2);
 
-    /*
-    buildTimesScalar(
-        module,
-        prefix + "_timesScalarOld",
-        n8*3,
-        prefix + "_add",
-        prefix + "_double",
-        prefix + "_copy",
-        prefix + "_zero",
-    );
-    */
     buildTimesScalarNAF(
         module,
         prefix + "_timesScalar",

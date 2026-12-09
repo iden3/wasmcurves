@@ -23,6 +23,7 @@
 
 export { default as buildBn128 } from "./src/bn128/build_bn128.js";
 export { default as buildBls12381 } from "./src/bls12381/build_bls12381.js";
+export { default as buildBls12377 } from "./src/bls12377/build_bls12377.js";
 // export { default as buildMnt6753 } from "./src/mnt6753/build_mnt7.js";
 
 export { default as buildF1m } from "./src/build_f1m.js";
