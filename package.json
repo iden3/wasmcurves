@@ -44,7 +44,7 @@
     "rollup": "^2.80.0"
   },
   "dependencies": {
-    "wasmbuilder": "0.0.16"
+    "wasmbuilder": "0.0.17"
   },
   "overrides": {
     "mocha": {
