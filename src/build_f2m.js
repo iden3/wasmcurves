@@ -538,6 +538,28 @@ export default function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
                     ...c.ret([])
                 ]),
 
+                // An element of Fq (a1 == 0). The formula below would divide by zero for it.
+                // If a0 is a square in Fq, the root is in Fq. If it is not, a0/xi is a square,
+                // because xi is not one either, and the root is sqrt(a0/xi) * u
+                c.if(c.call(f1mPrefix + "_isZero", a1), [
+                    ...c.if(
+                        c.call(f1mPrefix + "_isSquare", a0),
+                        [
+                            ...c.call(f1mPrefix + "_sqrt", a0, r0),
+                            ...c.call(f1mPrefix + "_zero", r1),
+                        ],
+                        [
+                            ...c.call(f1mPrefix + "_one", t0),
+                            ...c.call(mulNonResidueFn, t0, t0),
+                            ...c.call(f1mPrefix + "_inverse", t0, t0),
+                            ...c.call(f1mPrefix + "_mul", a0, t0, t0),
+                            ...c.call(f1mPrefix + "_sqrt", t0, r1),
+                            ...c.call(f1mPrefix + "_zero", r0),
+                        ]
+                    ),
+                    ...c.ret([])
+                ]),
+
                 // inv2 = 1/2 in Fq
                 c.call(f1mPrefix + "_one", inv2),
                 c.call(f1mPrefix + "_add", inv2, inv2, t0),
